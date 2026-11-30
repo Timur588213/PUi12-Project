@@ -1,4 +1,3 @@
-
 name: Build PUi 12 APK
 
 on:
@@ -37,5 +36,4 @@ jobs:
         with:
           name: PUi12-Beta
           path: app/build/outputs/apk/debug/*.apk
-          if-no-files-fou
-          nd: error
+          if-no-files-found: error
