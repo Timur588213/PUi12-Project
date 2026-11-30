@@ -15,16 +15,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup JDK
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Build APK
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build
         run: gradle assembleDebug
 
       - name: Upload APK
@@ -32,3 +29,4 @@ jobs:
         with:
           name: PUi12-Beta
           path: app/build/outputs/apk/debug/*.apk
+          
