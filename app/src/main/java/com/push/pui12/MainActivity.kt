@@ -1,35 +1,82 @@
-
 package com.push.pui12
 
 import android.app.Activity
 import android.os.Bundle
+import android.view.Gravity
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.TextView
 
 class MainActivity : Activity() {
 
-    private lateinit var webView: WebView
+    private var webView: WebView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        webView = WebView(this)
+        try {
+            val view = WebView(this)
+            webView = view
 
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.webViewClient = WebViewClient()
+            view.settings.javaScriptEnabled = true
+            view.settings.domStorageEnabled = true
+            view.webViewClient = object : WebViewClient() {
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+                    super.onReceivedError(view, request, error)
+                    if (request.isForMainFrame) {
+                        showError("Не удалось загрузить экран PUi 12. Проверь файл index.html.")
+                    }
+                }
 
-        setContentView(webView)
+                override fun onRenderProcessGone(
+                    view: WebView,
+                    detail: android.webkit.RenderProcessGoneDetail
+                ): Boolean {
+                    showError("Компонент WebView завершил работу. Попробуй перезапустить PUi 12.")
+                    return true
+                }
+            }
 
-        webView.loadUrl("file:///android_asset/index.html")
+            setContentView(view)
+            view.loadUrl("file:///android_asset/index.html")
+        } catch (error: Exception) {
+            showError(
+                "PUi 12 не удалось запустить.\n\n" +
+                    "Ошибка: ${error.javaClass.simpleName}\n" +
+                    (error.message ?: "Подробности недоступны")
+            )
+        }
     }
 
+    private fun showError(message: String) {
+        val errorView = TextView(this).apply {
+            text = "PUi 12\n\n$message"
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setPadding(32, 32, 32, 32)
+        }
+        setContentView(errorView)
+    }
+
+    @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack()
+        val view = webView
+        if (view != null && view.canGoBack()) {
+            view.goBack()
         } else {
             super.onBackPressed()
-       
         }
+    }
+
+    override fun onDestroy() {
+        webView?.destroy()
+        webView = null
+        super.onDestroy()
     }
 }
