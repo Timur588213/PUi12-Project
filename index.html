@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PUi 12 — Home</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#17191f;--line:#343842;--silver:#d8dce4;--muted:#8d929d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#050609;color:#f5f6f8}
+body{display:grid;place-items:center;padding:16px}
+.phone{width:min(390px,100%);height:min(844px,calc(100dvh - 32px));min-height:620px;border:1px solid #50545e;border-radius:38px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 18%,#343943 0%,#171a21 38%,#090a0e 78%);box-shadow:0 24px 80px #000b}
+.status{height:48px;padding:15px 25px 0;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.3px;color:#f0f1f4}
+.status-right{display:flex;gap:7px;align-items:center}.signal{font-size:11px;letter-spacing:-2px}.battery{width:19px;height:9px;border:1px solid #dfe2e8;border-radius:3px;position:relative}.battery:before{content:"";position:absolute;inset:1px 3px 1px 1px;background:#dfe2e8;border-radius:1px}.battery:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:#dfe2e8;border-radius:0 2px 2px 0}
+.content{padding:30px 24px 22px;height:calc(100% - 48px);display:flex;flex-direction:column}
+.date{font-size:14px;color:#b9bec8;letter-spacing:1.6px;text-transform:uppercase}
+.clock{font-size:64px;font-weight:250;letter-spacing:-4px;line-height:1.08;margin-top:8px}
+.greeting{font-size:15px;color:#c4c8d0;margin-top:5px}
+.widget{margin-top:27px;border:1px solid #ffffff20;background:linear-gradient(135deg,#ffffff15,#ffffff06);border-radius:23px;padding:17px 18px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(16px)}
+.widget small{display:block;color:#aeb3be;font-size:11px;letter-spacing:1px;text-transform:uppercase}.widget strong{display:block;font-size:18px;font-weight:550;margin-top:5px}.widget .temp{font-size:30px;font-weight:300;letter-spacing:-1px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:30px 2px 15px;color:#c7cbd3;font-size:13px;letter-spacing:1.1px;text-transform:uppercase}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px}
+.app{border:0;background:none;color:#f2f3f6;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;cursor:pointer;padding:0}
+.icon{width:57px;height:57px;border-radius:18px;display:grid;place-items:center;border:1px solid #ffffff24;background:linear-gradient(145deg,#454a55,#20232b 70%);box-shadow:0 7px 16px #0006;font-size:24px}
+.app:nth-child(2) .icon{background:linear-gradient(145deg,#657b91,#293746)}.app:nth-child(3) .icon{background:linear-gradient(145deg,#767d8b,#353a45)}.app:nth-child(4) .icon{background:linear-gradient(145deg,#6e7180,#30333c)}.app:nth-child(5) .icon{background:linear-gradient(145deg,#657c77,#293d39)}.app:nth-child(6) .icon{background:linear-gradient(145deg,#827b91,#393443)}.app:nth-child(7) .icon{background:linear-gradient(145deg,#8b806d,#41392e)}.app:nth-child(8) .icon{background:linear-gradient(145deg,#687b91,#303d4d)}
+.app span:last-child{font-size:11px;color:#e1e3e8}
+.spacer{flex:1;min-height:20px}
+.dock{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:13px 15px;border:1px solid #ffffff20;background:#ffffff12;border-radius:25px;backdrop-filter:blur(20px)}
+.dock .icon{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#555b66,#252932)}
+.homebar{width:105px;height:4px;border-radius:5px;background:#f4f5f7;margin:17px auto 0;opacity:.85}
+.hint{text-align:center;color:#8f95a0;font-size:10px;margin-top:12px;letter-spacing:.4px}
+.overlay{position:absolute;inset:0;background:#0a0c11f2;backdrop-filter:blur(24px);padding:62px 24px 28px;display:none}
+.overlay.show{display:block}.overlay h2{font-size:25px;font-weight:500;margin:0 0 8px}.overlay p{color:#aeb4bf;font-size:13px;line-height:1.5}
+.tilegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.tile{background:#242832;border:1px solid #ffffff18;border-radius:18px;padding:17px;font-size:13px}.tile b{display:block;font-size:20px;margin-bottom:8px}
+.close{margin-top:22px;background:#d9dde5;color:#111319;border:0;border-radius:14px;padding:11px 18px;font-weight:600}
+.toast{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);background:#e2e5eb;color:#17191f;padding:10px 15px;border-radius:13px;font-size:12px;white-space:nowrap;display:none}.toast.show{display:block}
+@media(max-height:700px){.content{padding-top:16px}.clock{font-size:54px}.widget{margin-top:18px;padding:13px 16px}.section{margin-top:20px}.apps{gap:15px 8px}.icon{width:49px;height:49px;border-radius:16px}}
+</style>
+</head>
+<body>
+<main class="phone" id="phone">
+  <div class="status"><span id="statusTime">9:41</span><div class="status-right"><span class="signal">▂▄▆</span><span>Wi‑Fi</span><span class="battery"></span></div></div>
+  <section class="content">
+    <div class="date" id="date">ВОСКРЕСЕНЬЕ, 29 НОЯБРЯ</div>
+    <div class="clock" id="clock">20:01</div>
+    <div class="greeting">Добрый вечер</div>
+    <div class="widget"><div><small>PUi • СИСТЕМА</small><strong>Всё готово к работе</strong></div><div class="temp">✦</div></div>
+    <div class="section"><span>Приложения</span><span>•••</span></div>
+    <div class="apps">
+      <button class="app" data-app="Телефон"><span class="icon">☎</span><span>Телефон</span></button>
+      <button class="app" data-app="Сообщения"><span class="icon">▰</span><span>Сообщения</span></button>
+      <button class="app" data-app="Фото"><span class="icon">▧</span><span>Фото</span></button>
+      <button class="app" data-app="Камера"><span class="icon">◉</span><span>Камера</span></button>
+      <button class="app" data-app="Файлы"><span class="icon">▤</span><span>Файлы</span></button>
+      <button class="app" data-app="Настройки"><span class="icon">⚙</span><span>Настройки</span></button>
+      <button class="app" data-app="Google Store"><span class="icon">△</span><span>Google Store</span></button>
+      <button class="app" data-app="Браузер"><span class="icon">◎</span><span>Браузер</span></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="dock">
+      <button class="app" data-app="Телефон"><span class="icon">☎</span></button>
+      <button class="app" data-app="Сообщения"><span class="icon">▰</span></button>
+      <button class="app" data-app="Браузер"><span class="icon">◎</span></button>
+      <button class="app" data-app="Камера"><span class="icon">◉</span></button>
+    </div>
+    <div class="homebar"></div><div class="hint">Свайп влево — быстрые настройки · вправо — сообщения</div>
+  </section>
+  <section class="overlay" id="panel"><h2 id="panelTitle">Быстрые настройки</h2><p id="panelText">Управление устройством PUi 12</p><div class="tilegrid"><div class="tile"><b>◉</b>Wi‑Fi<br><small>Включено</small></div><div class="tile"><b>◐</b>Bluetooth<br><small>Выключено</small></div><div class="tile"><b>☾</b>Не беспокоить<br><small>Выключено</small></div><div class="tile"><b>✧</b>Режим полёта<br><small>Выключено</small></div></div><button class="close" id="close">Закрыть</button></section>
+  <div class="toast" id="toast"></div>
+</main>
+<script>
+const clock=document.getElementById('clock'),statusTime=document.getElementById('statusTime');
+function tick(){const d=new Date();const t=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});clock.textContent=t;statusTime.textContent=t;document.getElementById('date').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toLocaleUpperCase('ru-RU');}
+tick();setInterval(tick,15000);
+const panel=document.getElementById('panel'),title=document.getElementById('panelTitle'),desc=document.getElementById('panelText');
+function showPanel(kind){title.textContent=kind==='messages'?'Сообщения':'Быстрые настройки';desc.textContent=kind==='messages'?'Здесь будет интерфейс Google Messages в оболочке PUi.':'Управление устройством PUi 12';panel.classList.add('show')}
+document.getElementById('close').onclick=()=>panel.classList.remove('show');
+document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById('toast');t.textContent=b.dataset.app+' — демонстрационный экран';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}));
+let startX=0;const phone=document.getElementById('phone');
+phone.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});
+phone.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>65)showPanel(dx<0?'settings':'messages')},{passive:true});
+phone.addEventListener('mousedown',e=>{startX=e.clientX});
+phone.addEventListener('mouseup',e=>{const dx=e.clientX-startX;if(Math.abs(dx)>90)showPanel(dx<0?'settings':'messages')});
+</script>
+</body></html>
