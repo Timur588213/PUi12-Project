@@ -34,6 +34,24 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .panel.open{transform:translateY(0)}.panel h2{font-size:27px;font-weight:550;margin:0 0 7px}.panel p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}.tile{min-height:94px;border:1px solid var(--line);border-radius:19px;background:var(--panel);padding:16px;font-size:13px}.tile b{display:block;font-size:23px;margin-bottom:8px}.tile small{color:#aeb4bf}
 .close{margin-top:22px;border:0;border-radius:14px;padding:12px 20px;background:#e0e3e9;color:#111319;font-weight:700}
+.drawer-button{display:none;margin:0 auto 2px;border:1px solid #ffffff28;background:#ffffff16;color:#f5f6f8;border-radius:17px;padding:8px 18px;font-size:13px;backdrop-filter:blur(16px)}
+.drawer-button.visible{display:block}
+.drawer{position:absolute;inset:0;z-index:7;background:linear-gradient(160deg,#252a34,#090b10 72%);padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .28s ease}
+.drawer.open{transform:translateY(0)}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.drawer h2{font-size:27px;font-weight:550;margin:0}
+.drawer-close{border:1px solid var(--line);background:#ffffff12;border-radius:13px;padding:8px 13px}
+.drawer-search{width:100%;border:1px solid var(--line);border-radius:16px;background:#ffffff10;color:white;padding:14px 16px;font-size:15px;outline:none;margin-bottom:22px}
+.drawer-search::placeholder{color:#aeb4bf}
+.drawer-apps{overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 8px;padding:3px 0 24px;overscroll-behavior:contain}
+.drawer-apps .icon{width:clamp(50px,13vw,60px);height:clamp(50px,13vw,60px)}
+.settings-options{display:grid;gap:12px;margin-top:18px}
+.mode-option{width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;padding:15px;background:#ffffff0b}
+.mode-option.selected{border-color:#e4e8f0;background:#ffffff20}
+.mode-option strong{display:block;font-size:15px;margin-bottom:5px}
+.mode-option small{color:#aeb4bf;font-size:12px}
+.mode-option .check{float:right;color:#e5e8ef;font-size:18px}
+.settings-note{font-size:12px;color:#aeb4bf;margin-top:14px;line-height:1.5}
 .appview{position:absolute;inset:0;z-index:8;background:linear-gradient(155deg,#252a34,#0b0d12 65%);padding:calc(env(safe-area-inset-top) + 20px) 24px 30px;display:none}
 .appview.open{display:block}.apphead{display:flex;align-items:center;gap:14px;margin-bottom:35px}.back{border:1px solid var(--line);background:#ffffff12;border-radius:13px;padding:9px 13px}.appview h2{font-size:26px;font-weight:550;margin:0}.appview p{color:#b4bac5;line-height:1.6;font-size:14px}.appcard{border:1px solid var(--line);border-radius:19px;background:#ffffff0b;padding:17px;margin-top:13px;font-size:14px}
 .toast{position:absolute;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom) + 32px);transform:translateX(-50%);background:#e2e5eb;color:#17191f;padding:10px 15px;border-radius:13px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
@@ -66,10 +84,12 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
     <button class="app" data-app="Браузер"><span class="icon">◎</span><span class="app-label">Браузер</span></button>
     <button class="app" data-app="Камера"><span class="icon">◉</span><span class="app-label">Камера</span></button>
    </div>
+   <button class="drawer-button" id="drawerButton">▦ Все приложения</button>
    <div class="homebar"></div>
   </div>
  </main>
  <section class="panel" id="panel"><h2 id="panelTitle">Быстрые настройки</h2><p id="panelText">Управление устройством PUi 12</p><div class="tiles"><div class="tile"><b>◉</b>Wi-Fi<br><small>Быстрый доступ</small></div><div class="tile"><b>◐</b>Bluetooth<br><small>Быстрый доступ</small></div><div class="tile"><b>☾</b>Не беспокоить<br><small>Режим тишины</small></div><div class="tile"><b>✧</b>Режим полёта<br><small>Быстрый доступ</small></div></div><button class="close" id="closePanel">Закрыть</button></section>
+ <section class="drawer" id="drawer"><div class="drawer-top"><h2>Все приложения</h2><button class="drawer-close" id="drawerClose">Готово</button></div><input class="drawer-search" id="appSearch" type="search" placeholder="Поиск приложений"><div class="drawer-apps" id="drawerApps"></div></section>
  <section class="appview" id="appview"><div class="apphead"><button class="back" id="back">‹ Назад</button><h2 id="appTitle">Приложение</h2></div><p id="appDescription">Это демонстрационный экран приложения PUi 12.</p><div class="appcard" id="appCard">Интерфейс приложения будет добавлен на следующем этапе.</div></section>
  <div class="toast" id="toast"></div>
 </div>
@@ -77,13 +97,24 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 const $=id=>document.getElementById(id);
 function tick(){const d=new Date(),t=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});$('clock').textContent=t;$('statusTime').textContent=t;$('date').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toLocaleUpperCase('ru-RU');const h=d.getHours();$('greeting').textContent=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}
 tick();setInterval(tick,15000);
+const appList=[['Телефон','☎'],['Сообщения','▰'],['Фото','▧'],['Камера','◉'],['Файлы','▤'],['Настройки','⚙'],['Google Store','△'],['Браузер','◎'],['Календарь','▦'],['Часы','◷'],['Загрузки','↓'],['Музыка','♫'],['Контакты','♙'],['Заметки','▤'],['Калькулятор','＋'],['Погода','☼']];
+let navMode=localStorage.getItem('pui_nav_mode')||'gesture';
 function showPanel(kind='settings'){$('panelTitle').textContent=kind==='messages'?'Сообщения':'Быстрые настройки';$('panelText').textContent=kind==='messages'?'Здесь будет интерфейс сообщений PUi 12.':'Управление устройством PUi 12';$('panel').classList.add('open')}
 $('more').onclick=()=>showPanel();$('closePanel').onclick=()=>$('panel').classList.remove('open');
-function openApp(name){$('appTitle').textContent=name;$('appDescription').textContent=name==='Настройки'?'Настройка и персонализация оболочки PUi 12.':'Приложение «'+name+'» открыто в демонстрационном режиме.';$('appCard').textContent=name==='Настройки'?'PUi 12 · PUSH Premium\nВерсия оболочки: Beta':'Здесь позже появится полноценный интерфейс приложения «'+name+'».';$('appview').classList.add('open')}
+function renderMode(){ $('drawerButton').classList.toggle('visible',navMode==='buttons'); }
+function renderDrawer(filter=''){const list=appList.filter(a=>a[0].toLowerCase().includes(filter.toLowerCase()));$('drawerApps').innerHTML=list.map(a=>'<button class="app" data-drawer-app="'+a[0]+'"><span class="icon">'+a[1]+'</span><span class="app-label">'+a[0]+'</span></button>').join('');$('drawerApps').querySelectorAll('[data-drawer-app]').forEach(b=>b.onclick=()=>{closeDrawer();openApp(b.dataset.drawerApp)})}
+function openDrawer(){$('appview').classList.remove('open');$('panel').classList.remove('open');$('drawer').classList.add('open');$('appSearch').value='';renderDrawer();$('appSearch').focus()}
+function closeDrawer(){$('drawer').classList.remove('open')}
+$('drawerButton').onclick=openDrawer;$('drawerClose').onclick=closeDrawer;$('appSearch').addEventListener('input',e=>renderDrawer(e.target.value));
+function settingsMarkup(){return '<div>PUi 12 · PUSH Premium<br>Версия оболочки: Beta</div><div class="settings-options"><button class="mode-option '+(navMode==='gesture'?'selected':'')+'" id="gestureMode"><span class="check">'+(navMode==='gesture'?'✓':'')+'</span><strong>Управление жестами</strong><small>Смахни вверх на главном экране, чтобы открыть все приложения.</small></button><button class="mode-option '+(navMode==='buttons'?'selected':'')+'" id="buttonMode"><span class="check">'+(navMode==='buttons'?'✓':'')+'</span><strong>Управление кнопкой</strong><small>Нажми «Все приложения» внизу главного экрана.</small></button></div><div class="settings-note">Выбранный способ сохраняется автоматически.</div>'}
+function setMode(mode){navMode=mode;localStorage.setItem('pui_nav_mode',mode);renderMode();if($('appview').classList.contains('open')&&$('appTitle').textContent==='Настройки'){$('appCard').innerHTML=settingsMarkup();bindSettings()}}
+function bindSettings(){const g=$('gestureMode'),b=$('buttonMode');if(g)g.onclick=()=>setMode('gesture');if(b)b.onclick=()=>setMode('buttons')}
+function openApp(name){$('appTitle').textContent=name;$('appDescription').textContent=name==='Настройки'?'Выбери, как открывать список всех приложений.':'Приложение «'+name+'» открыто в демонстрационном режиме.';if(name==='Настройки'){$('appCard').innerHTML=settingsMarkup();bindSettings()}else{$('appCard').textContent='Здесь позже появится полноценный интерфейс приложения «'+name+'».'}$('appview').classList.add('open')}
 document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));
 $('back').onclick=()=>$('appview').classList.remove('open');
+renderMode();
 let sx=0,sy=0;$('screen').addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});
-$('screen').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)){if(dx<0)showPanel('settings');else showPanel('messages')}},{passive:true});
+$('screen').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)){if(dx<0)showPanel('settings');else showPanel('messages');return}if(Math.abs(dy)>65&&Math.abs(dy)>Math.abs(dx)){if(dy<0&&navMode==='gesture'&&sy>window.innerHeight*.55&&!$('appview').classList.contains('open'))openDrawer();else if(dy>0&&$('drawer').classList.contains('open'))closeDrawer()}},{passive:true});
 </script>
 </body>
 </html>
