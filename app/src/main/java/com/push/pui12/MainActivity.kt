@@ -2,21 +2,43 @@ package com.push.pui12
 
 import android.app.Activity
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.TextView
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
+
+    private lateinit var webView: WebView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val testScreen = TextView(this).apply {
-            text = "PUi 12\n\nПроверка запуска успешна.\n\nЕсли ты видишь этот экран, Android Activity работает."
-            textSize = 20f
-            gravity = Gravity.CENTER
-            setPadding(32, 32, 32, 32)
+        webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadWithOverviewMode = true
+            settings.useWideViewPort = true
+            webViewClient = WebViewClient()
+            webChromeClient = WebChromeClient()
+            loadUrl("file:///android_asset/index.html")
         }
 
-        setContentView(testScreen)
+        setContentView(webView)
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    override fun onDestroy() {
+        if (::webView.isInitialized) {
+            webView.destroy()
+        }
+        super.onDestroy()
     }
 }
